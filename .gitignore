@@ -1,0 +1,6 @@
+/pulseboard
+/pulseboard-bin
+*.db
+*.db-wal
+*.db-shm
+dist/
