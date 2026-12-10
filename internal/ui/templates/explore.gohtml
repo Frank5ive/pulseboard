@@ -1,0 +1,66 @@
+{{define "content"}}
+<div class="toolbar">
+  <div class="seg"><a href="/insights">Dashboards</a><a class="on" href="/insights/explore">Explore</a></div>
+  <span class="grow"></span>
+  {{if .Editing}}<span class="pill" style="--c:var(--accent)">Editing a dashboard visual</span>{{end}}
+  <a class="btn ghost" href="{{.StartOver}}">Start over</a>
+  <a class="btn primary" href="{{.SaveHref}}" data-modal>{{if .Editing}}Update visual{{else}}Add to dashboard{{end}}</a>
+</div>
+
+<div class="an">
+  <div class="panel fieldlist">
+    <form method="get" action="/insights/explore" data-auto>
+      <input type="hidden" name="t" value="{{.E.Type}}">
+      <select name="ds" aria-label="Dataset" style="width:100%">{{range .Datasets}}<option value="{{.Value}}"{{if .On}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+      <button class="btn nojs" type="submit" style="margin-top:6px">Switch</button>
+    </form>
+    {{range .Groups}}<div class="grp">{{.Title}}</div>
+      {{range .Fields}}<a class="f" href="{{.Href}}" title="{{if .Calc}}Calculated value{{else}}Add to visual{{end}}"><span class="badge {{.Kind}}">{{.Badge}}</span>{{.Label}}</a>{{end}}{{end}}
+  </div>
+
+  <div class="grid" style="min-width:0">
+    <div class="panel build">
+      <div class="types" role="group" aria-label="Visual type">{{range .Types}}<a href="{{.Href}}" class="{{if .On}}on{{end}}" title="{{.Label}}" aria-label="{{.Label}}"{{if .On}} aria-current="true"{{end}}>{{icon .ID}}</a>{{end}}</div>
+      <form method="get" action="/insights/explore" data-auto class="build-form">
+        <input type="hidden" name="ds" value="{{.E.Dataset}}">
+        {{range .Hidden}}<input type="hidden" name="{{.K}}" value="{{.V}}">{{end}}
+        <div class="brow"><label>Group by</label><div class="chips">
+          {{range .Dims}}<span class="chip">{{.Label}}{{if .Date}}<select name="d" aria-label="Date grain">{{range .Grains}}<option value="{{.Value}}"{{if .On}} selected{{end}}>{{.Label}}</option>{{end}}</select>{{else}}<input type="hidden" name="d" value="{{.Name}}">{{end}}<a href="{{.Remove}}" aria-label="Remove {{.Label}}">{{icon "x"}}</a></span>{{else}}<span class="hint">Pick a field on the left to group by</span>{{end}}
+        </div></div>
+        <div class="brow"><label>Values</label><div class="chips">
+          {{range .Measures}}<span class="chip">{{.Label}}{{if .Calc}}<input type="hidden" name="m" value="{{.Name}}"><span class="hint">ƒ</span>{{else}}<select name="m" aria-label="Aggregation">{{range .Aggs}}<option value="{{.Value}}"{{if .On}} selected{{end}}>{{.Label}}</option>{{end}}</select>{{end}}<a href="{{.Remove}}" aria-label="Remove {{.Label}}">{{icon "x"}}</a></span>{{else}}<span class="hint">Pick a value to measure</span>{{end}}
+        </div></div>
+        <div class="brow"><label>Filters</label><div class="chips">
+          {{range .Filters}}<span class="chip"><select name="ff" aria-label="Filter field">{{range .Fields}}<option value="{{.Value}}"{{if .On}} selected{{end}}>{{.Label}}</option>{{end}}</select><select name="fo" aria-label="Operator">{{range .Ops}}<option value="{{.Value}}"{{if .On}} selected{{end}}>{{.Label}}</option>{{end}}</select><input type="text" name="fv" value="{{.Value}}" style="width:110px" aria-label="Value" placeholder="value, value…"><a href="{{.Remove}}" aria-label="Remove filter">{{icon "x"}}</a></span>{{end}}
+          <a class="btn sm" href="{{.AddFilter}}">{{icon "plus"}}Filter</a>
+        </div></div>
+        <div class="row" style="margin-top:6px">
+          <label class="row tight hint">From<input type="date" name="from" value="{{.E.From}}"></label>
+          <label class="row tight hint">To<input type="date" name="to" value="{{.E.To}}"></label>
+          <label class="row tight hint">Sort<select name="sort">{{range .SortOpts}}<option value="{{.Value}}"{{if .On}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+          <label class="row tight hint">Top<input type="number" name="limit" min="0" max="5000" value="{{if .E.Limit}}{{.E.Limit}}{{end}}" placeholder="all" style="width:76px"></label>
+          <button class="btn nojs" type="submit">Update</button>
+        </div>
+        {{if .CanForecast}}<div class="row" style="margin-top:8px">
+          <label class="row tight"><input type="checkbox" name="fc" value="1"{{if .E.Opts.Forecast}} checked{{end}}>Forecast</label>
+          {{if .E.Opts.Forecast}}<label class="row tight hint">Periods ahead<input type="number" name="h" min="1" max="60" value="{{.E.Opts.Horizon}}" style="width:70px"></label>{{end}}
+          <label class="row tight"><input type="checkbox" name="an" value="1"{{if .E.Opts.Anomalies}} checked{{end}}>Highlight unusual values</label></div>
+        {{else}}{{if .E.Opts.Forecast}}<input type="hidden" name="fc" value="1">{{end}}{{if .E.Opts.Anomalies}}<input type="hidden" name="an" value="1">{{end}}{{end}}
+        {{if eq .E.Type "table"}}<div class="row" style="margin-top:8px"><label class="row tight"><input type="checkbox" name="tot" value="1"{{if .E.Opts.Totals}} checked{{end}}>Totals row (sums)</label></div>
+        {{else if .E.Opts.Totals}}<input type="hidden" name="tot" value="1">{{end}}
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="canvas">{{.Canvas}}</div>
+      <details><summary class="hint" style="cursor:pointer;margin-top:10px">Show the SQL behind this</summary><pre class="hint" style="white-space:pre-wrap;margin:8px 0 0">{{.SQL}}</pre></details>
+    </div>
+
+    <div class="panel insights">
+      <div class="sec-h"><h3>What the data says</h3></div>
+      {{if .Narrative}}<ul>{{range .Narrative}}<li>{{.}}</li>{{end}}</ul>{{else}}<p class="muted">Build a visual to get a written summary, unusual values and a forecast.</p>{{end}}
+      {{if .Anomalies}}<div class="row" style="margin-top:8px">{{range .Anomalies}}<span class="pill" style="--c:{{if eq .Direction "spike"}}var(--bad){{else}}var(--s3){{end}}">{{.Direction}} · {{.Label}}: {{pf .Value}}</span>{{end}}</div>{{end}}
+    </div>
+  </div>
+</div>
+{{end}}

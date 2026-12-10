@@ -1,0 +1,9 @@
+{{define "content"}}<div class="formpage"><div class="modal" data-form>
+<h2>Daily focus goal</h2>
+<form class="form" method="post" action="/settings/goal">
+  <input type="hidden" name="next" value="{{.Next}}">
+  {{template "formerr" .Error}}
+  <label class="field">Hours of focused work per working day<input type="number" name="hours" step="0.25" min="0.25" max="24" value="{{.Hours}}" required autofocus></label>
+  <p class="hint" style="flex:1 1 100%">Your focus score compares tracked hours with this goal across working days.</p>
+  <div class="form-actions"><span class="grow"></span><a class="btn ghost" href="{{if .Next}}{{.Next}}{{else}}/today{{end}}" data-cancel>Cancel</a><button type="submit" class="btn primary">Save</button></div>
+</form></div></div>{{end}}

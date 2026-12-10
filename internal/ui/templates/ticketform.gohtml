@@ -1,0 +1,25 @@
+{{define "content"}}<div class="formpage"><div class="modal wide" data-form>
+<h2>{{.Title}}</h2>
+<form class="form" method="post" action="{{if .Edit}}/tickets/{{.T.ID}}{{else}}/tickets{{end}}">
+  <input type="hidden" name="next" value="{{.Next}}">
+  {{template "formerr" .Error}}
+  <label class="field">Title<input type="text" name="title" value="{{.T.Title}}" required autofocus></label>
+  <label class="field half">Project<select name="project_id">{{range .Projects}}<option value="{{.ID}}"{{if eq64 .ID $.T.ProjectID}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+  <label class="field half">Status<select name="status">{{range .Statuses}}<option value="{{.ID}}"{{if eq .ID $.T.Status}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <label class="field half">Priority<select name="priority">{{range .Prios}}<option value="{{.}}"{{if eq . $.T.Priority}} selected{{end}}>{{(index $.PrioName .).Label}}</option>{{end}}</select></label>
+  <label class="field half">Type<select name="type">{{range $t := list "task" "bug" "feature" "chore"}}<option value="{{$t}}"{{if eq $t $.T.Type}} selected{{end}}>{{upper1 $t}}</option>{{end}}</select></label>
+  <label class="field half">Estimate (minutes)<input type="number" name="estimate_min" min="0" step="5" value="{{.T.EstimateMin}}"></label>
+  <label class="field half">Due<input type="datetime-local" name="due_at" value="{{.DueLocal}}"></label>
+  <label class="field">Tags<input type="text" name="tags" value="{{.T.Tags}}" placeholder="comma separated"></label>
+  <div class="field mdf" data-md data-mode="{{if .HasText}}preview{{else}}write{{end}}">
+    <div class="row" style="justify-content:space-between">Description
+      <div class="seg md-tabs"><button type="button" data-md-tab="write">Write</button><button type="button" data-md-tab="preview">Preview</button></div></div>
+    <textarea name="description" rows="9" placeholder="Describe the work. Markdown works: **bold**, - lists, - [ ] checklists, `code`" spellcheck="true" aria-label="Description">{{.T.Description}}</textarea>
+    <div class="md-preview md">{{.Preview}}</div>
+    <span class="hint">Markdown supported. Ctrl+Enter previews.</span>
+  </div>
+  <div class="form-actions">
+    {{if .Edit}}<button type="submit" class="btn danger" formaction="/tickets/{{.T.ID}}/delete" formnovalidate data-confirm="Delete this ticket? This cannot be undone.">{{icon "trash"}}Delete</button>{{end}}
+    <span class="grow"></span><a class="btn ghost" href="{{if .Next}}{{.Next}}{{else}}/tickets{{end}}" data-cancel>Cancel</a><button type="submit" class="btn primary">Save</button>
+  </div>
+</form></div></div>{{end}}

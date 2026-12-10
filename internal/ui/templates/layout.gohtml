@@ -1,0 +1,61 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{{if .Crumb}}{{.Crumb}} / {{end}}{{.Title}} · Pulseboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233a4bff'/%3E%3Cpath d='M5 17h5l3-8 5 15 3-7h6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="nav" aria-label="Main">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M5 17h5l3-8 5 15 3-7h6" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <a href="/today"{{if eq .Active "today"}} class="on" aria-current="page"{{end}}>{{icon "today"}}Today</a>
+    <a href="/projects"{{if eq .Active "projects"}} class="on" aria-current="page"{{end}}>{{icon "projects"}}Projects</a>
+    <a href="/tickets"{{if eq .Active "tickets"}} class="on" aria-current="page"{{end}}>{{icon "tickets"}}Tickets</a>
+    <a href="/plan"{{if eq .Active "plan"}} class="on" aria-current="page"{{end}}>{{icon "plan"}}Plan</a>
+    <a href="/time"{{if eq .Active "time"}} class="on" aria-current="page"{{end}}>{{icon "time"}}Time</a>
+    <a href="/insights"{{if eq .Active "insights"}} class="on" aria-current="page"{{end}}>{{icon "insights"}}Insights</a>
+    <span class="sp"></span>
+  </nav>
+  <main class="main">
+    <header class="top">
+      <h1 id="page-title">{{if .Crumb}}<span class="crumb">{{.Crumb}} / </span>{{end}}{{.Title}}</h1>
+      <span class="grow"></span>
+      <div class="row tight" id="top-actions">
+        <button class="btn" type="button" data-palette="" aria-label="Search and commands">{{icon "search"}}<span class="hide-sm">Search</span><span class="kbd">Ctrl K</span></button>
+        <button class="btn icon theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode"><span class="i-moon">{{icon "moon"}}</span><span class="i-sun">{{icon "sun"}}</span></button>
+      </div>
+    </header>
+    <section id="view" class="view" aria-live="polite"><div class="page">{{template "content" .}}</div></section>
+  </main>
+</div>
+<div id="dock-host">{{template "dock" .}}</div>
+<div id="toasts" class="toasts" role="status">{{with .Flash}}<div class="toast{{if .Bad}} bad{{end}}">{{.Msg}}</div>{{end}}</div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>{{end}}
+
+{{define "dock"}}{{if .Timer}}<div class="dock" data-start="{{.Timer.StartMS}}"><i class="rec"></i><span class="name">{{.Timer.Name}}</span><span class="clock">00:00:00</span><form method="post" action="/timer/stop"><input type="hidden" name="next" value="{{.Path}}"><button class="btn stop" type="submit">{{icon "stop"}}Stop</button></form></div>{{else}}<a class="dock idle" href="/time" data-palette="start timer "><span>Nothing tracking</span><span class="btn">{{icon "play"}}Start</span></a>{{end}}{{end}}
+
+{{/* A start/stop timer button for a ticket card. Expects a Card (with .Next set). */}}
+{{define "timerbtn"}}{{if .Running}}<form method="post" action="/timer/stop" class="inline"><input type="hidden" name="next" value="{{.Next}}"><button class="btn sm go primary" type="submit" aria-label="Stop timer">{{icon "stop"}}Stop</button></form>{{else}}<form method="post" action="/timer/start" class="inline"><input type="hidden" name="ticket_id" value="{{.ID}}"><input type="hidden" name="next" value="{{.Next}}"><button class="btn sm go" type="submit" aria-label="Start timer">{{icon "play"}}Start</button></form>{{end}}{{end}}
+
+{{define "prio"}}<span class="prio" data-p="{{.Priority}}" style="--pc:{{cssColor .PrioColor}}" title="{{.PrioLabel}} priority"><i></i><i></i><i></i><i></i></span>{{end}}
+
+{{define "ticketcard"}}<article class="tk{{if .Running}} running{{end}}" draggable="true" data-id="{{.ID}}">
+  <div class="proj"><i class="dot" style="--c:{{cssColor .Color}}"></i>{{.Project}}{{if ne .Type "task"}}<span class="pill" style="margin-left:auto">{{.Type}}</span>{{end}}</div>
+  <a class="ttl" draggable="false" href="/tickets/{{.ID}}?next={{q .Next}}" data-modal>{{.Title}}</a>
+  {{if .Note}}<div class="note">{{.Note}}</div>{{end}}
+  <div class="foot">{{template "prio" .}}
+    {{if .ChkTotal}}<span class="chk{{if eq .ChkDone .ChkTotal}} full{{end}}" title="Checklist progress">{{icon "tickets"}}{{.ChkDone}}/{{.ChkTotal}}</span>{{end}}
+    {{if .DueTxt}}<span class="{{if .Late}}late{{end}}" style="white-space:nowrap">{{.DueTxt}}</span>{{end}}
+    {{if .Sub}}<span style="white-space:nowrap" title="Tracked / estimated">{{.Sub}}</span>{{end}}
+    {{if ne .Status "done"}}{{template "timerbtn" .}}{{end}}</div>
+</article>{{end}}
+
+{{/* Standard modal-style form frame: use {{template "formtop" "Title"}} then {{template "formbot" .}} */}}
+{{define "formerr"}}{{if .}}<div class="form-err" role="alert">{{.}}</div>{{end}}{{end}}

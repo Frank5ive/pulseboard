@@ -1,0 +1,15 @@
+{{define "content"}}<div class="formpage"><div class="modal" data-form>
+<h2>{{.Title}}</h2>
+<form class="form" method="post" action="{{if .Edit}}/projects/{{.P.ID}}{{else}}/projects{{end}}">
+  <input type="hidden" name="next" value="{{.Next}}">
+  {{template "formerr" .Error}}
+  <label class="field">Name<input type="text" name="name" value="{{.P.Name}}" required autofocus></label>
+  <label class="field half">Short key<input type="text" name="key" value="{{.P.Key}}" placeholder="auto"></label>
+  <label class="field half">Color<input type="color" name="color" value="{{.P.Color}}"></label>
+  <label class="field">Status<select name="status">{{range $s := list "active" "paused" "archived"}}<option value="{{$s}}"{{if eq $s $.P.Status}} selected{{end}}>{{upper1 $s}}</option>{{end}}</select></label>
+  <label class="field">Description<textarea name="description" rows="3">{{.P.Description}}</textarea></label>
+  <div class="form-actions">
+    {{if .Edit}}<button type="submit" class="btn danger" formaction="/projects/{{.P.ID}}/delete" data-confirm="Delete this project and all of its tickets and time entries? This cannot be undone.">{{icon "trash"}}Delete</button>{{end}}
+    <span class="grow"></span><a class="btn ghost" href="{{if .Next}}{{.Next}}{{else}}/projects{{end}}" data-cancel>Cancel</a><button type="submit" class="btn primary">Save</button>
+  </div>
+</form></div></div>{{end}}

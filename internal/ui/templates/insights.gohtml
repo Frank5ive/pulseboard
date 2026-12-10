@@ -1,0 +1,56 @@
+{{define "content"}}
+<div class="toolbar">
+  <div class="seg"><a class="on" href="/insights">Dashboards</a><a href="/insights/explore">Explore</a></div>
+  <form class="row tight" method="get" action="/insights" data-auto>
+    {{if ne .F.Range "all"}}<input type="hidden" name="range" value="{{.F.Range}}">{{end}}
+    {{if eq .F.Range "custom"}}<input type="hidden" name="from" value="{{.F.From}}"><input type="hidden" name="to" value="{{.F.To}}">{{end}}
+    {{if .F.Project}}<input type="hidden" name="project" value="{{.F.Project}}">{{end}}
+    {{if .Edit}}<input type="hidden" name="edit" value="1">{{end}}
+    <select name="dash" aria-label="Dashboard" style="font-weight:650">{{range .Dashboards}}<option value="{{.ID}}"{{if eq64 .ID $.Current.ID}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    <button class="btn nojs" type="submit">Open</button>
+  </form>
+  <details class="menu"><summary class="btn icon" aria-label="Dashboard options">{{icon "more"}}</summary>
+    <div class="pop">
+      <a href="/insights/dash/new?next={{q .DashPath}}" data-modal>{{icon "plus"}}New dashboard</a>
+      <a href="/insights/dash/{{.Current.ID}}/rename?next={{q .DashPath}}" data-modal>{{icon "edit"}}Rename</a>
+      <form method="post" action="/insights/dash/{{.Current.ID}}/reset" data-confirm="Replace all visuals on this dashboard with the defaults?"><input type="hidden" name="next" value="{{.DashPath}}"><button type="submit">{{icon "insights"}}Reset to default visuals</button></form>
+      {{if gt (len .Dashboards) 1}}<form method="post" action="/insights/dash/{{.Current.ID}}/delete" data-confirm="Delete this dashboard? This cannot be undone."><button type="submit">{{icon "trash"}}Delete dashboard</button></form>{{end}}
+    </div></details>
+  <span class="grow"></span>
+  <a class="btn{{if .Edit}} primary{{end}}" href="{{.EditHref}}">{{icon "edit"}}{{if .Edit}}Done{{else}}Edit layout{{end}}</a>
+  <a class="btn primary" href="/insights/explore">{{icon "plus"}}Add visual</a>
+</div>
+
+<div class="toolbar" style="margin-top:-6px">
+  {{icon "filter"}}
+  <div class="seg" role="group" aria-label="Date range">{{range .Presets}}<a href="{{.Href}}"{{if .On}} class="on" aria-current="true"{{end}}>{{.Label}}</a>{{end}}</div>
+  <form class="row tight" method="get" action="/insights" data-auto>
+    <input type="hidden" name="dash" value="{{.Current.ID}}">
+    {{if .Edit}}<input type="hidden" name="edit" value="1">{{end}}
+    {{if .CustomShown}}<input type="hidden" name="range" value="custom"><input type="date" name="from" value="{{.F.From}}" aria-label="From">–<input type="date" name="to" value="{{.F.To}}" aria-label="To">
+    {{else if ne .F.Range "all"}}<input type="hidden" name="range" value="{{.F.Range}}">{{end}}
+    <select name="project" aria-label="Project filter"><option value="">All projects</option>{{range .Projects}}<option value="{{.Name}}"{{if eq .Name $.F.Project}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    <button class="btn nojs" type="submit">Apply</button>
+  </form>
+  {{if or (ne .F.Range "all") .F.Project}}<a class="btn ghost sm" href="{{.ClearHref}}">{{icon "x"}}Clear filters</a>{{end}}
+</div>
+
+{{if not .Visuals}}<div class="empty"><div>This dashboard has no visuals yet.</div><a class="btn primary" href="/insights/explore">Build your first visual</a></div>
+{{else}}
+<div class="dash{{if .Edit}} editing{{end}}">
+  {{range $v := .Visuals}}<div class="panel visual{{if $v.Tile}} tile{{end}}{{if le $v.W 6}} half{{end}}" style="grid-column:span {{$v.W}};grid-row:span {{$v.H}}">
+    <div class="vh"><b>{{$v.Title}}</b>
+      <span class="row tight acts">
+        {{if $.Edit}}
+          {{range $s := $v.Sizes}}<form class="inline" method="post" action="{{$v.Size}}"><input type="hidden" name="next" value="{{$.DashPath}}"><input type="hidden" name="size" value="{{$s.ID}}"><button class="btn ghost sm{{if eq $s.ID $v.CurSize}} on{{end}}" type="submit" title="{{$s.Label}}">{{$s.ID}}</button></form>{{end}}
+          {{if not $v.First}}<form class="inline" method="post" action="{{$v.Move}}"><input type="hidden" name="next" value="{{$.DashPath}}"><input type="hidden" name="dir" value="up"><button class="btn ghost icon sm" type="submit" aria-label="Move earlier">{{icon "up"}}</button></form>{{end}}
+          {{if not $v.Last}}<form class="inline" method="post" action="{{$v.Move}}"><input type="hidden" name="next" value="{{$.DashPath}}"><input type="hidden" name="dir" value="down"><button class="btn ghost icon sm" type="submit" aria-label="Move later">{{icon "down"}}</button></form>{{end}}
+          <form class="inline" method="post" action="{{$v.Del}}" data-confirm="Remove this visual from the dashboard?"><input type="hidden" name="next" value="{{$.DashPath}}"><button class="btn ghost icon sm" type="submit" aria-label="Remove visual">{{icon "trash"}}</button></form>
+        {{end}}
+        <a class="btn ghost icon sm" href="{{$v.Open}}" title="Open in Explore" aria-label="Open in Explore">{{icon "open"}}</a>
+      </span></div>
+    <div class="vb">{{$v.HTML}}</div>
+  </div>{{end}}
+</div>
+{{end}}
+{{end}}

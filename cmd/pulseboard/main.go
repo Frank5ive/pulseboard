@@ -6,7 +6,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -42,7 +41,7 @@ func run() error {
 	addr := flag.String("addr", "127.0.0.1:8787", "listen address (keep it on loopback: there is no login)")
 	data := flag.String("data", defaultDataDir(), "data directory")
 	seed := flag.Bool("seed", false, "fill an empty database with demo data")
-	webDir := flag.String("web", "", "serve the UI from this directory instead of the embedded copy (development)")
+	dev := flag.String("dev", "", "project root: serve templates and static files from disk (development)")
 	verbose := flag.Bool("v", false, "debug logging")
 	flag.Parse()
 
@@ -76,7 +75,7 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           server.New(db, log, uiFS(*webDir)),
+		Handler:           server.New(db, log, devConfig(*dev)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -98,10 +97,13 @@ func run() error {
 	return srv.Shutdown(shutdown)
 }
 
-// uiFS returns nil (use the embedded UI) unless dir is set.
-func uiFS(dir string) fs.FS {
-	if dir == "" {
-		return nil
+// devConfig serves the UI from the source tree when -dev is set.
+func devConfig(root string) server.Dev {
+	if root == "" {
+		return server.Dev{}
 	}
-	return os.DirFS(dir)
+	return server.Dev{
+		Static:      os.DirFS(filepath.Join(root, "internal", "web", "static")),
+		TemplateDir: filepath.Join(root, "internal", "ui", "templates"),
+	}
 }

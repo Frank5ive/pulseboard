@@ -13,6 +13,7 @@ import (
 
 	"pulseboard/internal/analytics"
 	"pulseboard/internal/store"
+	"pulseboard/internal/ui"
 	"pulseboard/internal/web"
 )
 
@@ -22,9 +23,14 @@ type Server struct {
 	log *slog.Logger
 }
 
-// New returns the HTTP handler.
-// webFS optionally overrides the embedded UI (used by -web for live editing).
-func New(db *store.DB, log *slog.Logger, webFS ...fs.FS) http.Handler {
+// Dev points the server at on-disk UI files so edits show on reload.
+type Dev struct {
+	Static      fs.FS  // replaces the embedded CSS/JS
+	TemplateDir string // replaces the embedded page templates
+}
+
+// New returns the HTTP handler: server-rendered pages, static assets and the JSON API.
+func New(db *store.DB, log *slog.Logger, dev ...Dev) http.Handler {
 	s := &Server{db: db, log: log}
 	mux := http.NewServeMux()
 
@@ -66,11 +72,32 @@ func New(db *store.DB, log *slog.Logger, webFS ...fs.FS) http.Handler {
 	mux.HandleFunc("DELETE /api/dashboards/{id}", s.deleteByID(db.DeleteDashboard))
 
 	static, _ := fs.Sub(web.FS, "static")
-	if len(webFS) > 0 && webFS[0] != nil {
-		static = webFS[0]
+	tplDir := ""
+	if len(dev) > 0 {
+		if dev[0].Static != nil {
+			static = dev[0].Static
+		}
+		tplDir = dev[0].TemplateDir
 	}
-	mux.Handle("/", http.FileServerFS(static))
-	return s.middleware(mux)
+	mux.Handle("GET /static/", http.StripPrefix("/static/", noCache(http.FileServerFS(static))))
+	notFound := ui.Mount(mux, db, log, tplDir)
+
+	// Unmatched non-API paths get the friendly 404 page instead of plain text.
+	routed := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, pattern := mux.Handler(r); pattern == "" && !strings.HasPrefix(r.URL.Path, "/api/") {
+			notFound(w, r)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+	return s.middleware(routed)
+}
+
+func noCache(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		next.ServeHTTP(w, r)
+	})
 }
 
 // middleware adds logging, a body-size cap and basic hardening headers.
@@ -82,14 +109,15 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:")
-		if strings.HasPrefix(r.URL.Path, "/api/") {
+		if !strings.HasPrefix(r.URL.Path, "/static/") {
 			h.Set("Cache-Control", "no-store")
-			// Local-only app, but still refuse cross-site writes (CSRF / DNS-rebinding).
-			if r.Method != http.MethodGet && r.Method != http.MethodHead {
-				if o := r.Header.Get("Origin"); o != "" && !strings.HasSuffix(o, "//"+r.Host) {
-					writeErr(w, http.StatusForbidden, "cross-origin request refused")
-					return
-				}
+		}
+		// Local-only app, but still refuse cross-site writes (CSRF / DNS-rebinding)
+		// on every route, including the form posts of the HTML pages.
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			if o := r.Header.Get("Origin"); o != "" && !strings.HasSuffix(o, "//"+r.Host) {
+				writeErr(w, http.StatusForbidden, "cross-origin request refused")
+				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 		}

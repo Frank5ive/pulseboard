@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="toolbar">
+  <form class="row tight" method="post" action="/timer/start">
+    <input type="hidden" name="next" value="{{.Path}}">
+    <select name="ticket_id" aria-label="Ticket to track">{{range .Open}}<option value="{{.ID}}">{{.Project}} · {{.Title}}</option>{{end}}</select>
+    <button class="btn primary" type="submit"{{if not .Open}} disabled{{end}}>{{icon "play"}}Start timer</button>
+  </form>
+  <span class="grow"></span>
+  <a class="btn" href="/time/log?next={{q .Path}}" data-modal>{{icon "plus"}}Log time</a>
+</div>
+{{range .Days}}<section class="panel daycard">
+  <div class="dh"><b>{{.Label}}</b><span class="grow"></span><span class="muted">{{round .GoalPct}}% of goal</span><b>{{dur .Total}}</b></div>
+  <div class="gbar"><i style="width:{{pf .GoalPct}}%"></i></div>
+  {{range .Entries}}<div class="entry">
+    <span class="muted num">{{.Span}}</span>
+    <span class="t"><i class="dot" style="--c:{{cssColor .Color}};margin-right:8px"></i>{{if .TicketTitle}}{{.TicketTitle}}{{else}}{{.Project}}{{end}}{{if .Note}}<span class="muted"> · {{.Note}}</span>{{end}}</span>
+    <b class="num">{{.Dur}}</b>
+    {{if .Running}}<span></span>{{else}}<form method="post" action="/time/{{.ID}}/delete" data-confirm="Delete this time entry?"><input type="hidden" name="next" value="{{$.Path}}"><button class="btn ghost icon sm" type="submit" aria-label="Delete entry">{{icon "trash"}}</button></form>{{end}}
+  </div>{{end}}
+</section>
+{{else}}<div class="empty"><div>No time tracked in the last two weeks. Start a timer on any ticket.</div></div>{{end}}
+{{end}}

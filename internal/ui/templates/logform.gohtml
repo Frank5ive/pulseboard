@@ -1,0 +1,11 @@
+{{define "content"}}<div class="formpage"><div class="modal" data-form>
+<h2>Log time</h2>
+<form class="form" method="post" action="/time/log">
+  <input type="hidden" name="next" value="{{.Next}}">
+  {{template "formerr" .Error}}
+  <label class="field">Ticket<select name="ticket_id">{{range .Open}}<option value="{{.ID}}"{{if eq64 .ID $.TicketID}} selected{{end}}>{{.Project}} · {{.Title}}</option>{{end}}</select></label>
+  <label class="field half">From<input type="datetime-local" name="started_at" value="{{.From}}" required></label>
+  <label class="field half">To<input type="datetime-local" name="ended_at" value="{{.To}}" required></label>
+  <label class="field">Note<input type="text" name="note" value="{{.Note}}"></label>
+  <div class="form-actions"><span class="grow"></span><a class="btn ghost" href="{{if .Next}}{{.Next}}{{else}}/time{{end}}" data-cancel>Cancel</a><button type="submit" class="btn primary">Save</button></div>
+</form></div></div>{{end}}
