@@ -1,0 +1,59 @@
+{{define "content"}}
+<div class="hero">
+  <div><h2><b>{{.Weekday}}</b>, {{.DateTxt}}</h2><p>{{.Summary}}</p></div>
+  <div class="seg" role="group" aria-label="Period">
+    <a href="/today?range=7"{{if eq .Range 7}} class="on" aria-current="true"{{end}}>7 days</a>
+    <a href="/today?range=30"{{if eq .Range 30}} class="on" aria-current="true"{{end}}>30 days</a>
+    <a href="/today?range=90"{{if eq .Range 90}} class="on" aria-current="true"{{end}}>90 days</a>
+  </div>
+</div>
+
+<div class="panel daystrip">
+  <span class="lbl">Planned</span>
+  <div class="lane" aria-label="Planned blocks">
+    {{range .Strip.Planned}}<a class="blk plan{{if .Done}} done{{end}}" style="left:{{pf .Left}}%;width:{{pf .Width}}%;--c:{{cssColor .Color}}" href="{{.Href}}?next=/today" data-modal title="{{.Tip}}">{{.Title}}</a>{{end}}
+    {{if .Strip.ShowNow}}<div class="now" style="left:{{pf .Strip.NowPct}}%"></div>{{end}}
+  </div>
+  <span class="lbl">Tracked</span>
+  <div class="lane" aria-label="Tracked time">
+    {{range .Strip.Tracked}}<div class="blk did{{if .Live}} live{{end}}" style="left:{{pf .Left}}%;width:{{pf .Width}}%;--c:{{cssColor .Color}}" title="{{.Tip}}">{{.Title}}</div>{{end}}
+    {{if .Strip.ShowNow}}<div class="now" style="left:{{pf .Strip.NowPct}}%"></div>{{end}}
+  </div>
+  <div class="axis">{{range .Strip.Axis}}<span>{{.}}</span>{{end}}</div>
+</div>
+
+<div class="today-grid" style="margin-top:18px">
+  <div class="panel">
+    <div class="sec-h"><h3>Performance</h3><span class="grow"></span><span class="{{if .DeltaUp}}up{{else}}down{{end}}" style="font-weight:600">{{.DeltaTxt}}</span></div>
+    <div class="dial-wrap">{{.Dial}}<div class="dial-c"><div><b>{{round .Perf.Score}}</b><span style="color:{{cssColor .GradeColor}}">{{.Perf.Grade}}</span></div></div></div>
+    <div class="list" style="margin-top:14px">
+      {{range .Drivers}}<div class="drv" title="{{.Detail}}"><i class="dot" style="--c:{{cssColor .Color}}"></i><span class="n">{{.Label}}</span><span class="v">{{if .Available}}{{.Value}}{{else}}–{{end}}</span><span class="d">{{if .Available}}{{.Detail}}{{else}}Not enough data yet{{end}}</span></div>{{end}}
+    </div>
+  </div>
+
+  <div class="grid" style="min-width:0">
+    <div class="stats">
+      <div class="stat"><b>{{.Perf.Completed}}</b><span>Tickets done</span><small class="{{if ge .Dc 0}}up{{else}}down{{end}}">{{if ge .Dc 0}}+{{end}}{{.Dc}} vs previous</small></div>
+      <div class="stat"><b>{{pf .Perf.FocusHours}}<span style="font-size:16px"> h</span></b><span>Focused</span><small><a class="btn ghost sm" style="padding:0;min-height:0;color:var(--accent)" href="/settings/goal?next={{q .Path}}" data-modal>goal {{.GoalHours}} h/day</a></small></div>
+      <div class="stat"><b class="{{if .Perf.Overdue}}down{{end}}">{{.Perf.Overdue}}</b><span>Overdue</span><small class="muted">of {{.Perf.OpenTickets}} open</small></div>
+      <div class="stat"><b>{{.Perf.StreakDays}}<span style="font-size:16px"> d</span></b><span>Streak</span><small class="muted">working days</small></div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-h"><h3>Up next</h3><span class="grow"></span><a class="btn ghost sm" href="/tickets">All tickets</a></div>
+      {{if .Next}}<div class="list">{{range .Next}}
+        <div class="next">{{template "prio" .}}
+          <div><a class="t" href="/tickets/{{.ID}}?next={{q .Next}}" data-modal>{{.Title}}</a>
+            <div class="m"><i class="dot" style="--c:{{cssColor .Color}};margin-right:6px"></i>{{.Project}}{{if .DueTxt}} · <span class="{{if .Late}}down{{end}}">{{.DueTxt}}</span>{{end}}</div></div>
+          {{template "timerbtn" .}}</div>{{end}}</div>
+      {{else}}<div class="empty"><div>Nothing open. Add a ticket to plan your day.</div><a class="btn primary" href="/tickets/new?next=/today" data-modal>{{icon "plus"}}New ticket</a></div>{{end}}
+    </div>
+
+    <div class="panel">
+      <h3>Daily activity</h3>
+      <div class="hint" style="margin:-8px 0 8px">Focus hours as bars, tickets completed as the line</div>
+      <div style="height:230px">{{.Activity}}</div>
+    </div>
+  </div>
+</div>
+{{end}}

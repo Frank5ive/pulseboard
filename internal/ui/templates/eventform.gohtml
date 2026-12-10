@@ -1,0 +1,16 @@
+{{define "content"}}<div class="formpage"><div class="modal" data-form>
+<h2>{{.Title}}</h2>
+<form class="form" method="post" action="{{if .Edit}}/plan/{{.E.ID}}{{else}}/plan{{end}}">
+  <input type="hidden" name="next" value="{{.Next}}">
+  {{template "formerr" .Error}}
+  <label class="field">Title<input type="text" name="title" value="{{.E.Title}}" required autofocus></label>
+  <label class="field half">Kind<select name="kind">{{range .Kinds}}<option value="{{.ID}}"{{if eq .ID $.E.Kind}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <label class="field half">Project<select name="project_id"><option value="">None</option>{{range .Projects}}<option value="{{.ID}}"{{if eq64 .ID $.E.ProjectID}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+  <label class="field half">Starts<input type="datetime-local" name="start_at" value="{{.StartLocal}}" required></label>
+  <label class="field half">Ends<input type="datetime-local" name="end_at" value="{{.EndLoc}}" required></label>
+  <label class="field">Status<select name="done"><option value="0"{{if not .E.Done}} selected{{end}}>Planned</option><option value="1"{{if .E.Done}} selected{{end}}>Done</option></select></label>
+  <div class="form-actions">
+    {{if .Edit}}<button type="submit" class="btn danger" formaction="/plan/{{.E.ID}}/delete" formnovalidate data-confirm="Delete this block?">{{icon "trash"}}Delete</button>{{end}}
+    <span class="grow"></span><a class="btn ghost" href="{{if .Next}}{{.Next}}{{else}}/plan{{end}}" data-cancel>Cancel</a><button type="submit" class="btn primary">Save</button>
+  </div>
+</form></div></div>{{end}}

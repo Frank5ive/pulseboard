@@ -1,0 +1,39 @@
+{{define "content"}}
+<div class="toolbar">
+  <form class="row tight" method="get" action="/tickets" data-auto>
+    <input type="hidden" name="view" value="{{.View}}">
+    <div class="search">{{icon "search"}}<input type="search" id="ticket-search" name="q" value="{{.Q}}" placeholder="Search tickets" aria-label="Search tickets"></div>
+    <select name="project" aria-label="Project"><option value="">All projects</option>{{range .Projects}}<option value="{{.ID}}"{{if eq64 .ID $.Project}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    <button class="btn nojs" type="submit">Apply</button>
+  </form>
+  <span class="grow"></span>
+  <div class="seg" role="group" aria-label="View">
+    <a href="/tickets?view=board&project={{.Project}}&q={{q .Q}}"{{if eq .View "board"}} class="on"{{end}}>{{icon "board"}}Board</a>
+    <a href="/tickets?view=list&project={{.Project}}&q={{q .Q}}"{{if eq .View "list"}} class="on"{{end}}>{{icon "list"}}List</a>
+  </div>
+  <a class="btn primary" href="/tickets/new?next={{q .Path}}{{if .Project}}&project={{.Project}}{{end}}" data-modal>{{icon "plus"}}New ticket</a>
+</div>
+
+{{if .None}}<div class="empty"><div>No tickets yet.</div><a class="btn primary" href="/tickets/new" data-modal>Create a ticket</a></div>
+{{else if eq .View "list"}}
+<div class="panel" style="padding:0"><div class="tablewrap"><table class="t">
+  <thead><tr><th>Ticket</th><th>Project</th><th>Priority</th><th>Status</th><th>Due</th><th>Estimate</th><th>Tracked</th><th></th></tr></thead>
+  <tbody>{{range .Rows}}<tr>
+    <td style="font-weight:550;max-width:360px;overflow:hidden;text-overflow:ellipsis"><a href="/tickets/{{.ID}}?next={{q .Next}}" data-modal>{{.Title}}</a></td>
+    <td><i class="dot" style="--c:{{cssColor .Color}};margin-right:7px"></i>{{.Project}}</td>
+    <td>{{template "prio" .}} {{.PrioLabel}}</td><td>{{.StatusLabel}}</td>
+    <td class="{{if .Late}}down{{end}}">{{short .DueAt}}</td>
+    <td>{{if .EstimateMin}}{{dur (mul64 .EstimateMin 60)}}{{end}}</td><td>{{dur .SpentSec}}</td>
+    <td>{{if ne .Status "done"}}{{template "timerbtn" .}}{{end}}</td></tr>{{end}}</tbody>
+</table></div></div>
+{{else}}
+<div class="board" data-board>
+  {{range .Columns}}<section class="col" data-status="{{.ID}}">
+    <h4>{{.Label}}<span>{{.Total}}</span></h4>
+    {{range .Cards}}{{template "ticketcard" .}}{{end}}
+    {{if gt .Total (len .Cards)}}<div class="hint" style="padding:0 6px 8px">Showing the latest {{len .Cards}} of {{.Total}}. Use the list view for all.</div>{{end}}
+    <a class="btn sm add-row" href="/tickets/new?status={{.ID}}&next={{q $.Path}}{{if $.Project}}&project={{$.Project}}{{end}}" data-modal>{{icon "plus"}}Add</a>
+  </section>{{end}}
+</div>
+{{end}}
+{{end}}

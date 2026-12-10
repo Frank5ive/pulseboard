@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="toolbar"><span class="grow"></span><a class="btn primary" href="/projects/new" data-modal>{{icon "plus"}}New project</a></div>
+{{if .Projects}}
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))">
+  {{range .Projects}}<a class="panel pcard" href="/projects/{{.ID}}" data-modal style="border-top:4px solid {{cssColor .Color}};{{if eq .Status "archived"}}opacity:.6{{end}}">
+    <div class="row nowrap"><b style="font-size:16px">{{.Name}}</b><span class="grow"></span>{{if ne .Status "active"}}<span class="pill">{{.Status}}</span>{{end}}</div>
+    <div class="hint" style="margin:2px 0 14px;min-height:20px">{{if .Description}}{{.Description}}{{else}}{{.Key}}{{end}}</div>
+    <div class="pbar"><i style="width:{{pf .Pct}}%;background:{{cssColor .Color}}"></i></div>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted">{{.Done}} of {{.Total}} done</span><span class="muted">{{.Hours}} h tracked</span></div>
+  </a>{{end}}
+</div>
+{{else}}<div class="empty"><div>No projects yet. A project groups tickets and time.</div><a class="btn primary" href="/projects/new" data-modal>Create your first project</a></div>{{end}}
+{{end}}

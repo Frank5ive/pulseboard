@@ -1,0 +1,20 @@
+{{define "content"}}
+<div class="toolbar">
+  <div class="row tight"><a class="btn icon" href="{{.Prev}}" aria-label="Previous week">{{icon "left"}}</a><a class="btn" href="{{.This}}">This week</a><a class="btn icon" href="{{.Next}}" aria-label="Next week">{{icon "right"}}</a></div>
+  <b style="font-size:16px">{{.RangeTxt}}</b><span class="grow"></span>
+  <span class="hint hide-sm">Click an empty slot to add a block</span>
+  <a class="btn primary" href="{{.NewHref}}" data-modal>{{icon "plus"}}New block</a>
+</div>
+<div class="daychips" role="tablist">{{range .Days}}<a href="{{.Href}}" class="{{if .Sel}}on{{end}}"><small>{{.Short}}</small>{{.Num}}</a>{{end}}</div>
+<div class="week">
+  <div class="dh corner"></div>
+  {{range .Days}}<div class="dh{{if .Today}} today{{end}}{{if .Sel}} sel{{end}}"><small>{{.Short}}</small><b>{{.Num}}</b></div>{{end}}
+  <div class="hours">{{range .Hours}}<div>{{.}}</div>{{end}}</div>
+  {{range .Days}}<div class="day{{if .Sel}} sel{{end}}">
+    {{range .Slots}}<a class="slot" style="top:{{pf .Top}}px" href="{{.Href}}" data-modal aria-label="New block"></a>{{end}}
+    {{range .Events}}<a class="ev {{.KindClass}}{{if .Done}} done{{end}}" href="/plan/{{.ID}}?next={{q $.Path}}" data-modal style="top:{{pf .Top}}px;height:{{pf .Height}}px;--c:{{cssColor .Color}}"><b>{{.Title}}</b>{{if .Tall}}<small>{{.TimeTxt}}</small>{{end}}</a>{{end}}
+    {{if .ShowNow}}<div class="now-line" style="top:{{pf .NowTop}}px"></div>{{end}}
+  </div>{{end}}
+</div>
+{{if .Empty}}<p class="hint" style="margin-top:12px">No blocks this week. Plan your focus time and mark blocks done to improve schedule adherence.</p>{{end}}
+{{end}}

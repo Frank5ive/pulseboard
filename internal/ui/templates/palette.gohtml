@@ -1,0 +1,2 @@
+{{define "content"}}{{end}}
+{{define "fragment"}}{{range .Items}}<li role="option" data-text="{{.Label}} {{.Sub}} {{.Keywords}}"{{if .Href}} data-href="{{.Href}}"{{if .Modal}} data-modal{{end}}{{end}}{{if .Post}} data-post="{{.Post}}" data-fields="{{.Fields}}"{{end}}>{{icon .Icon}}<span>{{.Label}}</span>{{if .Sub}}<small class="sub">· {{.Sub}}</small>{{end}}{{if .Hint}}<small>{{.Hint}}</small>{{end}}</li>{{end}}{{end}}

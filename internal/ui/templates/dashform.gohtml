@@ -1,0 +1,8 @@
+{{define "content"}}<div class="formpage"><div class="modal" data-form>
+<h2>{{.Title}}</h2>
+<form class="form" method="post" action="{{if .Rename}}/insights/dash/{{.ID}}/rename{{else}}/insights/dash{{end}}">
+  <input type="hidden" name="next" value="{{.Next}}">
+  {{template "formerr" .Error}}
+  <label class="field">Name<input type="text" name="name" value="{{.Name}}" required autofocus></label>
+  <div class="form-actions"><span class="grow"></span><a class="btn ghost" href="{{if .Next}}{{.Next}}{{else}}/insights{{end}}" data-cancel>Cancel</a><button type="submit" class="btn primary">{{if .Rename}}Save{{else}}Create{{end}}</button></div>
+</form></div></div>{{end}}

@@ -1,0 +1,10 @@
+{{define "content"}}<div class="formpage"><div class="modal" data-form>
+<h2>{{.Title}}</h2>
+<form class="form" method="post" action="/insights/explore/save">
+  {{range .Hidden}}<input type="hidden" name="{{.K}}" value="{{.V}}">{{end}}
+  {{template "formerr" .Error}}
+  <label class="field">Title<input type="text" name="vtitle" value="{{.VTitle}}" required autofocus></label>
+  <label class="field">Dashboard<select name="dash">{{range .Dashboards}}<option value="{{.ID}}"{{if eq64 .ID $.Sel}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+  <label class="field">Size<select name="size">{{range .Sizes}}<option value="{{.ID}}"{{if eq .ID $.Size}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <div class="form-actions"><span class="grow"></span><a class="btn ghost" href="/insights/explore" data-cancel>Cancel</a><button type="submit" class="btn primary">{{if .Editing}}Update{{else}}Add{{end}}</button></div>
+</form></div></div>{{end}}
